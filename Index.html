@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prudence Library</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Fredoka', sans-serif;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(0,0,0,0.05) 2px, transparent 2px),
+    radial-gradient(circle at 80% 70%, rgba(0,0,0,0.05) 2px, transparent 2px),
+    linear-gradient(135deg, #ffd6e8, #fff3b0);
+  background-size: 40px 40px, 60px 60px, cover;
+}
+
+section { display:none; padding:30px 20px; min-height:100vh; }
+section.active { display:block; }
+
+h1 {
+  text-align:center;
+  font-size:3rem;
+  margin-top:40px;
+  position:relative;
+}
+
+.welcome span {
+  position:relative;
+  display:inline-block;
+}
+
+.eye {
+  width:22px;
+  height:22px;
+  background:white;
+  border-radius:50%;
+  border:3px solid black;
+  position:absolute;
+  top:8px;
+  animation: blink 4s infinite;
+}
+
+.eye::after {
+  content:'';
+  width:10px;
+  height:10px;
+  background:black;
+  border-radius:50%;
+  position:absolute;
+  top:5px;
+  left:5px;
+}
+
+.eye.left { left:-28px; }
+.eye.right { right:-28px; }
+
+@keyframes blink {
+  0%, 92%, 100% { height:22px; }
+  95% { height:3px; }
+}
+
+.container {
+  max-width:500px;
+  margin:40px auto;
+  text-align:center;
+}
+
+button {
+  width:100%;
+  padding:15px;
+  margin:10px 0;
+  border:none;
+  border-radius:30px;
+  font-size:1rem;
+  cursor:pointer;
+  background:black;
+  color:white;
+  transition: transform 0.2s;
+}
+
+button:hover { transform:scale(1.05); }
+
+.card {
+  background:white;
+  padding:20px;
+  border-radius:20px;
+  margin-top:20px;
+}
+
+ul { text-align:left; cursor:pointer; }
+
+.cartoon-blob {
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  position:absolute;
+  top:20px;
+  right:20px;
+}
+
+.sleep {
+  width:80px;
+  height:80px;
+  background:lightgray;
+  border-radius:50%;
+  margin:20px auto;
+  position:relative;
+}
+
+.sleep::after {
+  content:'Zzz';
+  position:absolute;
+  top:-20px;
+  right:-10px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<section id="welcome" class="active">
+<h1 class="welcome">
+<span>
+W
+<div class="eye left"></div>
+<div class="eye right"></div>
+</span>
+elcome
+</h1>
+<div class="container">
+<h2>Prudence Library</h2>
+<input id="username" placeholder="Enter your name" style="padding:12px;width:100%;border-radius:25px;border:1px solid #ccc;">
+<button onclick="enter()">Enter</button>
+</div>
+</section>
+
+<section id="home">
+<div class="container">
+<h2 id="greet"></h2>
+<button onclick="go('monthly')">Monthly Reading</button>
+<button onclick="go('members')">Members Station</button>
+<button onclick="window.open('https://discord.gg/rzQXDWfMk','_blank')">Discord Library</button>
+</div>
+</section>
+
+<section id="monthly">
+<div class="container">
+<h2>Monthly Reading 2026</h2>
+<select onchange="notDecided()" style="padding:12px;width:100%;border-radius:20px;">
+<option>Select Last Sunday</option>
+<option>25 Jan 2026</option>
+<option>22 Feb 2026</option>
+<option>29 Mar 2026</option>
+<option>26 Apr 2026</option>
+<option>31 May 2026</option>
+<option>28 Jun 2026</option>
+<option>26 Jul 2026</option>
+<option>30 Aug 2026</option>
+<option>27 Sep 2026</option>
+<option>25 Oct 2026</option>
+<option>29 Nov 2026</option>
+<option>27 Dec 2026</option>
+</select>
+<div id="decision" class="card"></div>
+<button onclick="go('home')">Back</button>
+</div>
+</section>
+
+<section id="members">
+<div class="container">
+<h2>Members Station</h2>
+<button onclick="openMember('Amo')">Amo</button>
+<button onclick="openMember('Ona')">Ona</button>
+<button onclick="openMember('Mpumi')">Mpumi</button>
+<button onclick="openMember('Teddy')">Teddy</button>
+<button onclick="openMember('Zuki')">Zuki</button>
+<button onclick="go('home')">Back</button>
+</div>
+</section>
+
+<section id="profile">
+<div class="container">
+<h2 id="memberName"></h2>
+<div id="profileContent"></div>
+<button onclick="go('members')">Back</button>
+</div>
+</section>
+
+<script>
+function go(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function enter(){
+let name=document.getElementById('username').value;
+if(!name) return;
+localStorage.setItem('prudence-name',name);
+document.getElementById('greet').innerText='Welcome '+name;
+go('home');
+}
+
+let saved=localStorage.getItem('prudence-name');
+if(saved){document.getElementById('greet').innerText='Welcome '+saved;}
+
+function notDecided(){
+document.getElementById('decision').innerHTML=
+"<div class='cartoon-blob' style='background:pink;'></div><p>Not yet decided</p>";
+}
+
+function openMember(name){
+go('profile');
+document.getElementById('memberName').innerText=name+"'s Library Station";
+let content=document.getElementById('profileContent');
+
+if(name==="Amo"||name==="Zuki"){
+content.innerHTML="<div class='sleep'></div><p>Yet to submit</p>";
+return;
+}
+
+content.innerHTML="<div class='cartoon-blob' style='background:lightblue;'></div><p>Profile content available.</p>";
+}
+</script>
+
+</body>
+</html>
